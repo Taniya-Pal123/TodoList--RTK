@@ -11,6 +11,7 @@ export const todoApi =createApi({
     endpoints: (builder) => ({
         getTodos: builder.query({
             query: ()=> '/todos',
+             transformResponse: (response) => response.data, 
             providesTags: ['Todo']
         }),
 
@@ -34,20 +35,55 @@ export const todoApi =createApi({
 
 
         deleteTodo: builder.mutation({
-            query:(id)=> ({
-                url: `/todos/${id}`,
-                method:'DELETE'
-            }),
-            invalidatesTags:['Todo']
-        }),
+      query: (id) => ({
+        url: `/todos/${id}`,
+        method: 'DELETE',
+      }),
+
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          todoApi.util.updateQueryData(
+            'getTodos',
+            undefined,
+            (draft) => draft.filter(todo => todo._id !== id)
+          )
+        );
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
+    }),
 
         toggleTodo: builder.mutation({
-            query: (id) =>({
-                url: `/todos/toggle/${id}`,
-                method: "PUT"
-            }),
-            invalidatesTags:['Todo']
-        })
+        query: (id) => ({
+        url: `/todos/toggle/${id}`,
+        method: "PATCH",
+      }),
+
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        const patchResult = dispatch(
+          todoApi.util.updateQueryData(
+            'getTodos',
+            undefined,
+            (draft) => {
+              const todo = draft.find(t => t._id === id);
+              if (todo) {
+                todo.isCompleted = !todo.isCompleted;
+              }
+            }
+          )
+        );
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
+    }),
     })
 })
 

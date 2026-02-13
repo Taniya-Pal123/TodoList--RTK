@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "frontend": "cd frontend && npm run dev",
-    "backend": "cd backend && nodemon app.js",
+    "backend": "cd backend && nodemon server.js",
     "dev":"concurrently -n \"frontend,backend\" -c \"bgBlue,bgYellow\" \"npm run frontend\"  \"npm run backend\""
   },
   "keywords": [],

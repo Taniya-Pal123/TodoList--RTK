@@ -1,12 +1,13 @@
 const mongoose = require('mongoose');
 
-mongoose.connect("mongodb://127.0.0.1:27017/todolist")
-
 const todoSchema = new mongoose.Schema(
   {
     todo: {
       type: String,
-      required: true
+      required: [true, "Todo text is required"],
+      trim:true,
+      minlength: [3,"Todo must be atleast 3 characters"],
+      maxlength: [100, "Todo cannot exceed 100 characters"]
     },
     isCompleted: {
       type: Boolean,
